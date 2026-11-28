@@ -1,0 +1,33 @@
+/* Full build only (imported by lazy-components.js): what the controls fetched
+   on first render show until their file has run. */
+
+/* An input-like control's box, at antd's default sizes; the caller's class and
+   style still apply, so a width given there holds as well. */
+.wap-lazy-placeholder {
+	display: inline-block;
+	box-sizing: border-box;
+	height: 32px;
+	min-width: 90px;
+	max-width: 100%;
+	vertical-align: middle;
+	border: 1px solid #d9d9d9;
+	border-radius: 6px;
+	background: #fff;
+
+	&--small {
+		height: 24px;
+		border-radius: 4px;
+	}
+
+	&--large {
+		height: 40px;
+		border-radius: 8px;
+	}
+}
+
+/* Shown in place of a control whose file could not be loaded. */
+.wap-lazy-error {
+	color: #b32d2e;
+	font-size: 13px;
+	line-height: 1.5;
+}

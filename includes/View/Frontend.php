@@ -146,6 +146,17 @@ class Frontend {
                 true
             );
             wp_set_script_translations('websac-components', 'website-accessibility', WEBSAC_DIR . 'languages/');
+            if ('components' === $bundle) {
+                // The full build fetches its heavier controls when they first render,
+                // from files in build/ (src/components/lazy-components.js). Left to
+                // itself it finds them from its own address, which a script optimizer
+                // that combines or rewrites files changes.
+                wp_add_inline_script(
+                    'websac-components',
+                    'window.websacComponentsBuildUrl = ' . wp_json_encode(WEBSAC_URL . 'build/') . ';',
+                    'before'
+                );
+            }
             wp_enqueue_style(
                 'websac-components',
                 WEBSAC_URL . 'build/' . $bundle . '/index.css',

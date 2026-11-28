@@ -219,6 +219,7 @@ Fixes Contrast + Dark and Light leaving whole sections blank, and the toolbar re
 * Fixed: Big Cursor restores correctly from preferences saved to an account.
 * Improved: The plugin's admin screens open with their data already in place and switch between screens instantly.
 * Improved: The admin app's own script is about a third of its former size, and the admin screens no longer load the media library.
+* Improved: The shared components script that the admin screens and logged-in staff load is about a third smaller; each screen fetches the heavier controls (tables, selects…) only when it shows them.
 
 = 1.8.0 – November 25, 2026 =
 * Improved: The toolbar's text and reading direction update at once when its language changes, without a page reload.
