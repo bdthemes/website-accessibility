@@ -56,6 +56,9 @@ class LoadErrorBoundary extends Component {
 
 const renderNothing = () => null;
 
+/** Modules whose file has run, by the function that loads them. */
+const loadedModules = new Map();
+
 /**
  * The stand-in for a control that is fetched the first time one renders.
  *
@@ -68,15 +71,28 @@ const renderNothing = () => null;
  */
 export const lazyComponent = (load, { name, pick = (module) => module.default, fallback = renderNothing } = {}) => {
 	const loadModule = () =>
-		load().catch((error) => {
-			const failure = error instanceof Error ? error : new Error(String(error));
-			loadErrors.add(failure);
-			throw failure;
-		});
+		load().then(
+			(module) => {
+				loadedModules.set(load, module);
+				return module;
+			},
+			(error) => {
+				const failure = error instanceof Error ? error : new Error(String(error));
+				loadErrors.add(failure);
+				throw failure;
+			}
+		);
 
+	// Once the file has run (preloaded, or a control from the same file rendered
+	// before), the first render gets the control at once instead of showing the
+	// fallback for a frame: React's lazy() takes a thenable that resolves on the spot.
 	// Rendered by Control below (the rule does not count a use in JSX).
 	// eslint-disable-next-line @wordpress/no-unused-vars-before-return
-	const LazyControl = lazy(() => loadModule().then((module) => ({ default: pick(module) })));
+	const LazyControl = lazy(() =>
+		loadedModules.has(load)
+			? { then: (resolve) => resolve({ default: pick(loadedModules.get(load)) }) }
+			: loadModule().then((module) => ({ default: pick(module) }))
+	);
 
 	// A ref goes on to the real control, which treats it as it always did.
 	const Control = forwardRef((props, ref) => (
@@ -102,3 +118,27 @@ export const lazyComponent = (load, { name, pick = (module) => module.default, f
  * @return {*} The children.
  */
 export const renderChildren = ({ children }) => children ?? null;
+
+/**
+ * Fallback for input-like controls: an empty box the size of one, so nothing
+ * moves when the control arrives (styles/lazy-components.scss).
+ *
+ * @param {string} kind Modifier class: which control it stands for.
+ * @return {Function} The fallback, rendered from the control's props.
+ */
+export const inputBox =
+	(kind) =>
+	({ className, style, size }) => (
+		<span
+			className={[
+				'wap-lazy-placeholder',
+				`wap-lazy-placeholder--${kind}`,
+				size === 'small' || size === 'large' ? `wap-lazy-placeholder--${size}` : '',
+				className || '',
+			]
+				.filter(Boolean)
+				.join(' ')}
+			style={style}
+			aria-hidden="true"
+		/>
+	);

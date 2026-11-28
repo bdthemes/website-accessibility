@@ -5,6 +5,11 @@
  * them plus the rest of the Wap* controls (build/components). Front-end code
  * may use nothing else from `window.wapComponents` unless it asks for the full
  * set with the `websac_frontend_full_components` filter.
+ *
+ * WapInput and WapTypography belong to the set too, but each build adds them
+ * itself: the full build as they are, the visitors' build as stand-ins that
+ * fetch them on first use (src/frontend-components/add-on-controls.js), since
+ * only add-ons render them on the front end.
  */
 import Icon from './icon';
 import AccessibilityProfiles from './accessibility-profiles';
@@ -18,11 +23,9 @@ import WapCard from './wap-card';
 import WapButton from './wap-button';
 import WapRow from './wap-row';
 import WapCol from './wap-col';
-import WapInput from './wap-input';
 import WapDrawer from './wap-drawer';
 import WapSpace from './wap-space';
 import WapTooltip from './wap-tooltip';
-import WapTypography from './wap-typography';
 import WapMessage from './wap-message';
 import WapNotification from './wap-notification';
 import './styles/main.scss';
@@ -43,11 +46,9 @@ export const toolbarComponents = {
     WapButton,
     WapCol,
     WapRow,
-    WapInput,
     WapDrawer,
     WapSpace,
     WapTooltip,
-    WapTypography,
     WapMessage,
     WapNotification,
 };

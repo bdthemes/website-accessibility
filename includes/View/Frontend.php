@@ -40,6 +40,13 @@ class Frontend {
      */
     private $lazy_handles = [];
 
+    /**
+     * Build of the shared components enqueued on this request ('' when none).
+     *
+     * @var string
+     */
+    private $components_bundle = '';
+
     private function __construct() {
         add_action('wp_enqueue_scripts', [$this, 'enqueue_frontend_scripts']);
         add_action('wp_enqueue_scripts', [$this, 'enqueue_components_scripts'], 1);
@@ -51,6 +58,7 @@ class Frontend {
         // The light launcher (see should_lazy_load()).
         add_action('wp_enqueue_scripts', [$this, 'plan_lazy_scripts'], PHP_INT_MAX);
         add_action('wp_print_footer_scripts', [$this, 'settle_lazy_scripts'], 1);
+        add_action('wp_print_footer_scripts', [$this, 'flag_add_on_controls'], 1);
         add_filter('script_loader_tag', [$this, 'lazy_script_tag'], 10, 2);
     }
 
@@ -146,17 +154,17 @@ class Frontend {
                 true
             );
             wp_set_script_translations('websac-components', 'website-accessibility', WEBSAC_DIR . 'languages/');
-            if ('components' === $bundle) {
-                // The full build fetches its heavier controls when they first render,
-                // from files in build/ (src/components/lazy-components.js). Left to
-                // itself it finds them from its own address, which a script optimizer
-                // that combines or rewrites files changes.
-                wp_add_inline_script(
-                    'websac-components',
-                    'window.websacComponentsBuildUrl = ' . wp_json_encode(WEBSAC_URL . 'build/') . ';',
-                    'before'
-                );
-            }
+            // Both builds fetch some controls when they first render, from files in
+            // build/ (src/components/lazy-components.js for the full build,
+            // src/frontend-components/add-on-controls.js for visitors). Left to
+            // itself a build finds them from its own address, which a script
+            // optimizer that combines or rewrites files changes.
+            wp_add_inline_script(
+                'websac-components',
+                'window.websacComponentsBuildUrl = ' . wp_json_encode(WEBSAC_URL . 'build/') . ';',
+                'before'
+            );
+            $this->components_bundle = $bundle;
             wp_enqueue_style(
                 'websac-components',
                 WEBSAC_URL . 'build/' . $bundle . '/index.css',
@@ -331,6 +339,38 @@ class Frontend {
         $scripts = wp_scripts();
         $waiting = array_diff($this->lazy_candidates($scripts), (array) $scripts->done);
         $this->lazy_handles = array_fill_keys($waiting, true);
+    }
+
+    /**
+     * Have the visitors' components build fetch its add-on controls straight
+     * away when an add-on's script runs on the toolbar.
+     *
+     * That build fetches WapInput and WapTypography, which only add-ons render,
+     * the first time one renders (src/frontend-components/add-on-controls.js).
+     * With an add-on on the page they come with the bundle instead, so the
+     * add-on's parts still render at once.
+     *
+     * @return void
+     */
+    public function flag_add_on_controls() {
+        if ('frontend-components' !== $this->components_bundle) {
+            return;
+        }
+        $scripts = wp_scripts();
+        if (in_array('websac-components', (array) $scripts->done, true)) {
+            return;
+        }
+
+        $roots = ['websac-components', 'websac-frontend'];
+        foreach ((array) $scripts->queue as $handle) {
+            if ('websac-launcher' === $handle || in_array($handle, $roots, true)) {
+                continue;
+            }
+            if (array_intersect($roots, $this->script_deps($handle, $scripts))) {
+                wp_add_inline_script('websac-components', 'window.websacPreloadAddOnControls = true;', 'before');
+                return;
+            }
+        }
     }
 
     /**

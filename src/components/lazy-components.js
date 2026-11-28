@@ -8,14 +8,15 @@
  * add-on lists through wapAdmin.PostTable), Dropdown in its bulk actions, Select
  * on the Dashboard (statistics range) and in the preset editor, Radio and
  * Progress in the preset editor and on the Dashboard. Modal, Upload, Steps,
- * InputNumber, List, Badge, Avatar and Spin are published for add-ons.
+ * InputNumber, List, Badge, Avatar, Spin and Tabs are published for add-ons
+ * (Tabs could only join them once WapCard stopped importing it, see wap-card.js).
  *
  * The statics callers read straight away stay synchronous: WapSelect.Option is
  * a placeholder like rc-select's own (Select only reads an option's props),
  * WapUpload.LIST_IGNORE is a value of ours (see upload-list-ignore.js), and the
  * sub-components (WapRadio.Group, WapList.Item, …) load with their control.
  */
-import { lazyComponent, renderChildren } from './lazy-component';
+import { lazyComponent, renderChildren, inputBox } from './lazy-component';
 import WapPageSkeleton from './wap-page-skeleton';
 import { UPLOAD_LIST_IGNORE } from './upload-list-ignore';
 import './styles/lazy-components.scss';
@@ -33,29 +34,7 @@ const loadList = () => import(/* webpackChunkName: "components/list" */ './wap-l
 const loadBadge = () => import(/* webpackChunkName: "components/badge" */ './wap-badge');
 const loadAvatar = () => import(/* webpackChunkName: "components/avatar" */ './wap-avatar');
 const loadSpin = () => import(/* webpackChunkName: "components/spin" */ './wap-spin');
-
-/**
- * An empty box the size of an input-like control, so nothing moves when it arrives.
- *
- * @param {string} kind Modifier class: which control it stands for.
- * @return {Function} The fallback, rendered from the control's props.
- */
-const inputBox =
-	(kind) =>
-	({ className, style, size }) => (
-		<span
-			className={[
-				'wap-lazy-placeholder',
-				`wap-lazy-placeholder--${kind}`,
-				size === 'small' || size === 'large' ? `wap-lazy-placeholder--${size}` : '',
-				className || '',
-			]
-				.filter(Boolean)
-				.join(' ')}
-			style={style}
-			aria-hidden="true"
-		/>
-	);
+const loadTabs = () => import(/* webpackChunkName: "components/tabs" */ './wap-tabs');
 
 /**
  * The table's rows as skeleton bars (PostTable draws its own toolbar above them).
@@ -123,3 +102,6 @@ export const WapBadge = lazyComponent(loadBadge, { name: 'WapBadge', fallback: r
 export const WapAvatar = lazyComponent(loadAvatar, { name: 'WapAvatar' });
 
 export const WapSpin = lazyComponent(loadSpin, { name: 'WapSpin', fallback: renderChildren });
+
+// A WapCard with `tabList` renders this one too (wap-card.js).
+export const WapTabs = lazyComponent(loadTabs, { name: 'WapTabs' });
