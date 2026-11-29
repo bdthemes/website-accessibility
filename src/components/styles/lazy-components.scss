@@ -1,5 +1,6 @@
-/* Full build only (imported by lazy-components.js): what the controls fetched
-   on first render show until their file has run. */
+/* What controls fetched on first render show until their file has run: the
+   full build's (lazy-components.js) and the visitors' build's add-on controls
+   (src/frontend-components/add-on-controls.js). */
 
 /* An input-like control's box, at antd's default sizes; the caller's class and
    style still apply, so a width given there holds as well. */
@@ -22,6 +23,17 @@
 	&--large {
 		height: 40px;
 		border-radius: 8px;
+	}
+
+	/* antd's Input fills its line; so does its TextArea, two rows high. */
+	&--input,
+	&--textarea {
+		width: 100%;
+	}
+
+	&--textarea {
+		display: block;
+		height: 54px;
 	}
 }
 

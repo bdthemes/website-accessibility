@@ -14,3 +14,4 @@ README.md
 MIGRATION-NOTES.md
 CLAUDE.md
 .claude
+webpack.config.js

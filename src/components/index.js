@@ -23,7 +23,11 @@ import {
     WapBadge,
     WapAvatar,
     WapSpin,
+    WapTabs,
 } from './lazy-components';
+// Part of the toolbar set, which the visitors' build fetches on first use instead.
+import WapInput from './wap-input';
+import WapTypography from './wap-typography';
 import WapCollapse from './wap-collapse';
 import WapAlert from './wap-alert';
 import WapSkeleton from './wap-skeleton';
@@ -31,12 +35,13 @@ import WapPageSkeleton from './wap-page-skeleton';
 import WapTag from './wap-tag';
 import WapEmpty from './wap-empty';
 import WapSwitch from './wap-switch';
-import WapTabs from './wap-tabs';
 import WapLayout from './wap-layout';
 import WapMenu from './wap-menu';
 
 publishComponents({
     ...toolbarComponents,
+    WapInput,
+    WapTypography,
     WapCollapse,
     WapAlert,
     WapRadio,
