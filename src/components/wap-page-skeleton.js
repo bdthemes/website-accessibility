@@ -18,6 +18,7 @@ import { __ } from '@wordpress/i18n';
  * @param {number}  props.rows      Content rows ('page'), table rows ('table'), list rows ('stats').
  * @param {number}  props.tiles     Tiles in the 'stats' grid.
  * @param {number}  props.columns   Cells per row in the 'table' variant.
+ * @param {boolean} props.toolbar   Render the search and button bars above the 'table' variant.
  * @param {string}  props.className Extra class on the root element.
  */
 
@@ -88,15 +89,17 @@ const Rows = ({ rows }) => (
 	</div>
 );
 
-const TableCard = ({ rows, columns }) => (
+const TableCard = ({ rows, columns, toolbar }) => (
 	<div
 		className="wap-page-skeleton__card wap-page-skeleton__card--table"
 		style={{ '--wap-skeleton-columns': columns }}
 	>
-		<div className="wap-page-skeleton__toolbar">
-			<Bar width={240} height={36} round={8} />
-			<Bar width={112} height={36} round={8} />
-		</div>
+		{toolbar && (
+			<div className="wap-page-skeleton__toolbar">
+				<Bar width={240} height={36} round={8} />
+				<Bar width={112} height={36} round={8} />
+			</div>
+		)}
 		<div className="wap-page-skeleton__table-head">
 			{Array.from({ length: columns }, (_, index) => (
 				<Bar width={pick(CELL_WIDTHS, index)} height={12} key={index} />
@@ -122,6 +125,7 @@ const WapPageSkeleton = ({
 	rows = 3,
 	tiles = 4,
 	columns = 4,
+	toolbar = true,
 	className = '',
 }) => (
 	<div
@@ -143,7 +147,7 @@ const WapPageSkeleton = ({
 			</div>
 		)}
 
-		{variant === 'table' && <TableCard rows={rows} columns={columns} />}
+		{variant === 'table' && <TableCard rows={rows} columns={columns} toolbar={toolbar} />}
 
 		{variant === 'page' && rows > 0 && <Rows rows={rows} />}
 	</div>
