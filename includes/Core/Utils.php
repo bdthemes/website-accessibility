@@ -134,7 +134,26 @@ class Utils
         }
         $text = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', '', (string) $text);
 
-        return substr((string) $text, 0, (int) $args['max_length']);
+        return self::truncate_bytes((string) $text, (int) $args['max_length']);
+    }
+
+    /**
+     * At most $bytes bytes of a UTF-8 string, without cutting a character in two
+     * (a cut character would make the stored JSON invalid UTF-8).
+     *
+     * @param string $text  Valid UTF-8.
+     * @param int    $bytes Longest length kept, in bytes.
+     * @return string
+     */
+    private static function truncate_bytes($text, $bytes)
+    {
+        if (strlen($text) <= $bytes) {
+            return $text;
+        }
+
+        return function_exists('mb_strcut')
+            ? (string) mb_strcut($text, 0, $bytes, 'UTF-8')
+            : wp_check_invalid_utf8(substr($text, 0, $bytes), true);
     }
 
     /**
@@ -154,7 +173,7 @@ class Utils
             $key = wp_strip_all_tags($key, false);
         }
 
-        return substr((string) preg_replace('/[\x00-\x1F\x7F]/', '', (string) $key), 0, 191);
+        return self::truncate_bytes((string) preg_replace('/[\x00-\x1F\x7F]/', '', (string) $key), 191);
     }
 
     public static function get_preset_data($preset)

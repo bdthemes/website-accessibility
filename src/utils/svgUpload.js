@@ -94,6 +94,67 @@ const SVG_ALLOWED_ATTRIBUTES = new Set([
 	"xlink:href",
 ]);
 
+/**
+ * CSS functions a value may call: colours, transforms, simple maths and
+ * url(#id) (checked in isSafeSvgAttributeValue()). Any other function, such
+ * as image-set() or attr(), makes the value unsafe: some load files like url().
+ */
+const SVG_ALLOWED_FUNCTIONS = new Set([
+	"url",
+	"rgb",
+	"rgba",
+	"hsl",
+	"hsla",
+	"var",
+	"calc",
+	"matrix",
+	"translate",
+	"translatex",
+	"translatey",
+	"scale",
+	"scalex",
+	"scaley",
+	"rotate",
+	"skewx",
+	"skewy",
+]);
+
+/**
+ * Properties a `style` attribute may keep: the presentation properties an icon
+ * uses. Layout, background and content properties are dropped, so a stored
+ * icon cannot cover the page or load images.
+ */
+const SVG_ALLOWED_STYLE_PROPERTIES = new Set([
+	"fill",
+	"fill-opacity",
+	"fill-rule",
+	"stroke",
+	"stroke-width",
+	"stroke-linecap",
+	"stroke-linejoin",
+	"stroke-miterlimit",
+	"stroke-dasharray",
+	"stroke-dashoffset",
+	"stroke-opacity",
+	"opacity",
+	"color",
+	"stop-color",
+	"stop-opacity",
+	"clip-path",
+	"clip-rule",
+	"mask",
+	"display",
+	"visibility",
+	"vector-effect",
+	"shape-rendering",
+	"paint-order",
+	"transform",
+	"transform-origin",
+	"transform-box",
+	"mix-blend-mode",
+	"isolation",
+]);
+
 /** Longest markup accepted, so a stored icon cannot balloon the page. */
 const SVG_MAX_LENGTH = 100000;
 
@@ -117,12 +178,51 @@ function isSafeSvgAttributeValue(name, value) {
 		return false;
 	}
 
+	// Only the functions an icon needs (see SVG_ALLOWED_FUNCTIONS).
+	const functions = compact.match(/[a-z_-][\w-]*(?=\()/g) || [];
+	if (functions.some((fn) => !SVG_ALLOWED_FUNCTIONS.has(fn))) {
+		return false;
+	}
+
 	if (compact.includes("url(")) {
 		// Only references to elements of this icon, e.g. fill="url(#gradient)".
 		return compact.replace(/url\(['"]?#[\w.:-]+['"]?\)/g, "").indexOf("url(") === -1;
 	}
 
 	return true;
+}
+
+/**
+ * A `style` attribute reduced to the declarations an icon needs: properties
+ * from SVG_ALLOWED_STYLE_PROPERTIES with safe values. Anything that cannot be
+ * read as a plain declaration is dropped.
+ *
+ * @param {string} value Attribute value.
+ * @return {string} The declarations kept, or '' when none is left.
+ */
+function sanitizeSvgStyle(value) {
+	return String(value)
+		// Comments first: a declaration hidden in one must not split the rest.
+		.replace(/\/\*[\s\S]*?(?:\*\/|$)/g, "")
+		.split(";")
+		.map((declaration) => {
+			const colon = declaration.indexOf(":");
+			if (colon < 1) {
+				return "";
+			}
+			const property = declaration.slice(0, colon).trim().toLowerCase();
+			const propertyValue = declaration.slice(colon + 1).trim();
+			if (
+				!propertyValue ||
+				!SVG_ALLOWED_STYLE_PROPERTIES.has(property) ||
+				!isSafeSvgAttributeValue(property, propertyValue)
+			) {
+				return "";
+			}
+			return `${property}:${propertyValue}`;
+		})
+		.filter(Boolean)
+		.join(";");
 }
 
 /**
@@ -174,11 +274,21 @@ export function sanitizeSvgMarkup(markup) {
 
 		Array.from(element.attributes).forEach((attribute) => {
 			const name = attribute.name.toLowerCase();
-			if (
-				name.startsWith("on") ||
-				!SVG_ALLOWED_ATTRIBUTES.has(name) ||
-				!isSafeSvgAttributeValue(name, attribute.value)
-			) {
+			if (name.startsWith("on") || !SVG_ALLOWED_ATTRIBUTES.has(name)) {
+				element.removeAttribute(attribute.name);
+				return;
+			}
+			if (name === "style") {
+				// Kept declaration by declaration (see sanitizeSvgStyle()).
+				const style = sanitizeSvgStyle(attribute.value);
+				if (style) {
+					element.setAttribute(attribute.name, style);
+				} else {
+					element.removeAttribute(attribute.name);
+				}
+				return;
+			}
+			if (!isSafeSvgAttributeValue(name, attribute.value)) {
 				element.removeAttribute(attribute.name);
 			}
 		});
