@@ -4,7 +4,7 @@ Tags:              accessibility, web-accessibility, accessibility-plugin, ada-c
 Requires at least: 6.6
 Tested up to:      7.1
 Requires PHP:      7.4
-Stable tag:        1.8.0
+Stable tag:        1.8.1
 License:           GPL-2.0-or-later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -205,6 +205,10 @@ Pause Animations now also stops JavaScript animations, page-builder effects, sli
 Fixes Contrast + Dark and Light leaving whole sections blank, and the toolbar recolouring itself. Admin screens now share one loading skeleton. Recommended for all users.
 
 == Changelog ==
+
+= 1.8.1 – November 30, 2026 =
+* Security: Hardened how presets, stored SVG icons, saved toolbar choices and usage statistics are saved and read.
+* Improved: Admin screens load faster and the toolbar downloads less for visitors.
 
 = 1.8.1 – Unreleased =
 * Security: Profile icons stored as markup are cleaned to plain SVG before they are shown.
