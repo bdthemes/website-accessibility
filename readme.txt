@@ -4,7 +4,7 @@ Tags:              accessibility, web-accessibility, accessibility-plugin, ada-c
 Requires at least: 6.6
 Tested up to:      7.1
 Requires PHP:      7.4
-Stable tag:        1.8.1
+Stable tag:        1.8.2
 License:           GPL-2.0-or-later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -206,25 +206,12 @@ Fixes Contrast + Dark and Light leaving whole sections blank, and the toolbar re
 
 == Changelog ==
 
+= 1.8.2 – December 9, 2026 =
+* Improved: Add-ons can keep secret settings, such as API keys, out of the browser.
+
 = 1.8.1 – November 30, 2026 =
 * Security: Hardened how presets, stored SVG icons, saved toolbar choices and usage statistics are saved and read.
 * Improved: Admin screens load faster and the toolbar downloads less for visitors.
-
-= 1.8.1 – Unreleased =
-* Security: Profile icons stored as markup are cleaned to plain SVG before they are shown.
-* Security: Preset settings are checked field by field when saved.
-* Security: Saved toolbar choices restore only the tool steps; the styles come from the plugin.
-* Security: The usage statistics endpoint accepts a limited number of writes per site at a time.
-* Security: Visitors' pages get only the preset they use, without the list of posts it targets.
-* Security: Presets can no longer be read through the REST API without the rights to manage them.
-* Fixed: A broken saved preference in the browser no longer stops the toolbar from loading.
-* Fixed: Deleting the plugin also removes trashed presets.
-* Fixed: Presets saved by a site admin without unfiltered HTML (multisite) no longer end up as broken JSON.
-* Fixed: Big Cursor restores correctly from preferences saved to an account.
-* Improved: The plugin's admin screens open with their data already in place and switch between screens instantly.
-* Improved: The admin app's own script is about a third of its former size, and the admin screens no longer load the media library.
-* Improved: The shared components script that the admin screens and logged-in staff load is about a third smaller; each screen fetches the heavier controls (tables, selects…) only when it shows them.
-* Improved: Visitors download about 30% less when they open the toolbar; controls only add-ons use are fetched when an add-on needs them.
 
 = 1.8.0 – November 25, 2026 =
 * Improved: The toolbar's text and reading direction update at once when its language changes, without a page reload.
