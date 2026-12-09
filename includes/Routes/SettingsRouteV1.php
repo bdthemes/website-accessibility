@@ -92,8 +92,29 @@ class SettingsRouteV1
 
         return rest_ensure_response([
             'success' => true,
-            'data'    => $settings,
+            'data'    => $this->response_data($settings),
         ]);
+    }
+
+    /**
+     * Settings as this route sends them to the browser.
+     *
+     * Only what leaves the server changes, never what is stored: an add-on can
+     * leave out a secret (an API key) and say instead whether one is saved.
+     *
+     * @param array $settings Stored settings, merged with defaults.
+     * @return array
+     */
+    private function response_data(array $settings): array
+    {
+        /**
+         * Filter the settings sent in a settings REST response.
+         *
+         * @param array $settings Settings about to be sent.
+         */
+        $data = apply_filters('websac_settings_response', $settings);
+
+        return is_array($data) ? $data : $settings;
     }
 
     /**
@@ -119,7 +140,7 @@ class SettingsRouteV1
         return rest_ensure_response([
             'success' => true,
             'message' => __('Settings updated successfully.', 'website-accessibility'),
-            'data'    => $sanitized,
+            'data'    => $this->response_data($sanitized),
         ]);
     }
 
@@ -134,7 +155,7 @@ class SettingsRouteV1
         return rest_ensure_response([
             'success' => true,
             'message' => __('Settings have been reset to defaults.', 'website-accessibility'),
-            'data'    => $defaults,
+            'data'    => $this->response_data($defaults),
         ]);
     }
 
